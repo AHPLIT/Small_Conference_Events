@@ -7,8 +7,8 @@ CLIENT_ID = "1651"
 CLIENT_SECRET = "def1c11c7d709c3ca7210ac9f2a4e6c8"
 TOKEN_URL = "https://ahplibrary.libcal.com/1.1/oauth/token"
 
-SMALL_CONF_LID = 176357
-SMALL_CONF_CAL_ID = 20722
+COMM_LID = 176357
+COMM_CAL_ID = 20722
 BOOKING_DATE = datetime.date.today().isoformat()
 
 # ===== Get the access token =====
@@ -168,8 +168,8 @@ def generate_html(bookings, events):
 # === MAIN SCRIPT ===
 if __name__ == "__main__":
     token = get_token()
-    bookings = get_bookings(token, SMALL_CONF_LID, BOOKING_DATE)
-    events = get_events(token, SMALL_CONF_CAL_ID, BOOKING_DATE)
+    bookings = get_bookings(token, COMM_LID, BOOKING_DATE)
+    events = get_events(token, COMM_CAL_ID, BOOKING_DATE)
     html = generate_html(bookings, events)
 
     # Output HTML to file
