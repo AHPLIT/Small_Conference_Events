@@ -7,7 +7,7 @@ CLIENT_ID = "1651"
 CLIENT_SECRET = "def1c11c7d709c3ca7210ac9f2a4e6c8"
 TOKEN_URL = "https://ahplibrary.libcal.com/1.1/oauth/token"
 
-COMM_LID = 176357
+COMM_LID = 176358 # small conference room
 COMM_CAL_ID = 20722
 BOOKING_DATE = datetime.date.today().isoformat()
 
@@ -28,7 +28,7 @@ def get_token():
         print(e)
         exit()
 
-# ===== Get bookings for Community Room and Date =====
+# ===== Get bookings for Small Conference Room and Date =====
 def get_bookings(token, lid, date_str):
     url = "https://ahplibrary.libcal.com/1.1/space/bookings"
     headers = {"Authorization": f"Bearer {token}"}
@@ -58,7 +58,7 @@ def get_events(token, cal_id, date_str):
         "cal_id": cal_id,
         "date": date_str,
         "days": 0,
-        "limit": 100
+        "limit": 100,
     }
 
     try:
@@ -66,7 +66,25 @@ def get_events(token, cal_id, date_str):
         response.raise_for_status()
         events = response.json().get("events", [])
         print(f"📅 {len(events)} event(s) found.")
-        return events
+        
+        # filter the events for small conference room
+        filtered_events = []
+        for e in events:
+            # Handle location being a dict or string
+            location_data = e.get("location", "")
+            if isinstance(location_data, dict):
+                location_str = location_data.get("name", "")
+            else:
+                location_str = location_data
+
+            # Check if either location or title mentions the room
+            if "small conference room" in location_str.lower() or \
+               "small conference room" in e.get("title", "").lower():
+                filtered_events.append(e)
+
+        print(f"🏷 {len(filtered_events)} event(s) in Small Conference Room.")
+        return filtered_events
+
     except requests.RequestException as e:
         print("❌ Failed to retrieve events:", e)
         return []
@@ -134,7 +152,7 @@ def generate_html(bookings, events):
         </style>
     </head>
     <body>
-        <h1>Community Room – Today's Schedule</h1>
+        <h1>Technology Studio – Today's Schedule</h1>
     """
 
     # Bookings Section
